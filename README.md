@@ -1,700 +1,185 @@
-# Bayesian Regime Detection Engine for Equity Direction Forecasting
-
-> A modular, uncertainty-aware financial machine learning system for identifying changing market regimes in Indian equities.
-
-**Project 1A | Zetheta Algorithms Private Limited**
-
----
-
-## Overview
-
-Financial markets do not operate under a single stable environment.
-
-A model that performs well during a broad market rally may behave very differently during a volatility shock, market drawdown, transitional period, or post-crisis recovery. Instead of attempting to predict an exact future market price, this project focuses on identifying the **current market regime** and representing the result probabilistically.
-
-The Bayesian Regime Detection Engine is designed to answer:
-
-- What market environment is currently being observed?
-- Which regime is most likely?
-- How probable are the alternative regimes?
-- How confident is the model?
-- How uncertain is the prediction?
-- Can the result be traced back to its data, features, model, and execution context?
-
-The project is designed as a **research and decision-support system** for the Indian equity market.
-
-> **Direction over price. Probability over unsupported certainty. Complementary models over a single black box.**
-
----
-
-## Key Features
-
-- Five-state Indian equity market regime framework
-- Historical market-data ingestion and preparation
-- Modular financial feature engineering
-- Financial analysis and risk components
-- Interpretable baseline regime models
-- Bayesian neural regime classification
-- Monte Carlo Dropout-based predictive uncertainty
-- Ensemble and uncertainty architecture
-- Calibration and validation components
-- Explainability layer
-- Decision-support abstractions
-- Monitoring and model-health foundations
-- Integration and orchestration components
-- Experiment tracking and model versioning support
-- Modular architecture with dedicated test coverage
-
----
-
-## Market Regimes
-
-The project uses a five-state regime taxonomy for Indian equity markets.
-
-| Regime | Description |
-|---|---|
-| **RISK_ON** | Constructive market environment with positive trend, supportive participation and stronger risk appetite |
-| **LATE_CYCLE** | Mature expansion with possible signs of fatigue, narrow leadership or stretched conditions |
-| **TRANSITIONAL** | Conflicting signals or movement between broader market states |
-| **POST_SHOCK** | Stabilisation or recovery following a period of elevated market stress |
-| **RISK_OFF** | Defensive or stressed environment with deteriorating risk appetite |
-
-The objective is not simply to produce a hard label.
-
-A regime assessment is intended to preserve the complete probability distribution:
-
-```text
-RISK_ON        0.11
-LATE_CYCLE     0.49
-TRANSITIONAL   0.29
-POST_SHOCK     0.05
-RISK_OFF       0.06
-```
-
-In this example, `LATE_CYCLE` is the dominant regime, but the probability assigned to `TRANSITIONAL` remains relevant. The system is designed to preserve that ambiguity rather than hiding it behind a single overconfident classification.
-
----
-
-# System Architecture
-
-The project follows a modular end-to-end architecture:
-
-```text
-                         Market Data
-                NIFTY • VIX • Macro • Flows
-                              |
-                              v
-                         Data Layer
-                Ingestion • Quality • Preparation
-                              |
-                              v
-                    Feature Engineering
-             Returns • Momentum • Volatility • Macro
-                              |
-                              v
-                    Financial Analysis
-                Risk • Drawdown • Performance
-                              |
-                              v
-                      Regime Model Layer
-          Baselines • Bayesian • Neural • HMM • Sequential
-                              |
-                              v
-                   Ensemble & Uncertainty
-                         Calibration
-                              |
-                              v
-                 Validation & Explainability
-                              |
-                              v
-                  Decision Support + Health
-                              |
-                              v
-                Monitoring • MLOps • Deployment
-```
-
----
-
-# Current Implementation
-
-The repository has been developed incrementally across a broader **15-phase project roadmap**, covering:
-
-1. Business & BFSI Understanding
-2. Research & Literature
-3. Solution Architecture
-4. Data Layer
-5. Data Engineering
-6. Feature Engineering
-7. Financial Analysis
-8. Baseline Regime Engine
-9. Advanced Models
-10. Ensemble & Uncertainty
-11. Validation
-12. Decision Support
-13. Deployment
-14. Documentation
-15. Final Integration & Review
-
-The repository includes modules and architectural foundations across data processing, feature generation, analysis, modelling, ensemble logic, uncertainty estimation, explainability, validation, monitoring, integration, and MLOps.
-
----
-
-# Bayesian Regime Model
-
-One concrete model path implemented in the project uses a Bayesian-style neural classification workflow built around:
-
-- PyTorch
-- Bayesian regime network architecture
-- Dropout
-- Monte Carlo Dropout inference
-- Predictive probability estimation
-- Confidence estimation
-- Predictive uncertainty estimation
-
-Conceptually:
-
-```text
-Market Features
-      |
-      v
-Bayesian Regime Network
-      |
-      v
-Multiple Stochastic Forward Passes
-(Monte Carlo Dropout)
-      |
-      v
-Regime Probability Distribution
-      |
-      +-- Dominant Regime
-      +-- Confidence
-      +-- Predictive Uncertainty
-```
-
-Monte Carlo Dropout keeps dropout active during repeated inference passes, allowing the model to generate a distribution of predictions rather than relying on one deterministic forward pass.
-
----
-
-# Historical Training Workflow
-
-A historical training workflow has been added to move beyond the original synthetic demonstration.
-
-The current implementation downloads historical:
-
-- **NIFTY 50**
-- **India VIX**
-
-and constructs a model-ready dataset.
-
-```text
-Historical NIFTY 50
-        +
-Historical India VIX
-        |
-        v
-    Data Alignment
-        |
-        v
-Feature Engineering
-        |
-        v
-Remove Missing / Non-Finite Values
-        |
-        v
-Rule-Based Regime Labelling
-        |
-        v
-Feature Standardization
-        |
-        v
-Bayesian Regime Model Training
-        |
-        v
-Save Model + Metadata
-```
-
-### Latest verified training run
-
-```text
-Historical observations: 4071
-Valid training samples : 3295
-Input features         : 8
-Number of regimes      : 5
-Latest training date   : 2026-08-25
-```
-
-The trained checkpoint is saved at:
-
-```text
-artifacts/live_regime_model.pt
-```
-
----
-
-# Current Model Features
-
-The current historical Bayesian training workflow uses eight features:
-
-| # | Feature | Description |
-|---|---|---|
-| 1 | `short_return` | Short-term market return |
-| 2 | `medium_return` | Medium-term market return |
-| 3 | `momentum` | Intermediate market momentum |
-| 4 | `volatility` | Rolling return volatility |
-| 5 | `volume_change` | Change in trading volume |
-| 6 | `rsi` | Relative Strength Index |
-| 7 | `vix_risk` | Change in India VIX risk signal |
-| 8 | `trend_strength` | Distance from the rolling market trend |
-
-Before training:
-
-1. Missing values are removed.
-2. Infinite and non-finite values are removed.
-3. Features are standardized.
-4. Normalization statistics are stored with the checkpoint.
-
-This ensures that future inference can apply the same feature transformation used during training.
-
----
-
-# Regime Distribution in Latest Training Run
-
-The latest verified training run produced the following class distribution:
-
-```text
-RISK_ON        : 620
-LATE_CYCLE     : 824
-TRANSITIONAL   : 1427
-POST_SHOCK     : 147
-RISK_OFF       : 277
-```
-
-These labels are currently generated through transparent rule-based logic using combinations of market trend, momentum, RSI, volatility, and VIX behaviour.
-
-They should therefore be interpreted as **supervised modelling targets based on explicit assumptions**, not as an objectively observable ground truth.
-
----
-
-# Repository Structure
-
-The project is organised by responsibility to keep individual concerns modular and testable.
-
-```text
-bayesian-regime-detection-engine/
-|
-+-- artifacts/                  # Saved model artifacts
-|   +-- live_regime_model.pt
-|
-+-- configs/                    # Configuration files
-|
-+-- data/                       # Data storage and processing layers
-|
-+-- docs/                       # Research, architecture and documentation
-|
-+-- notebooks/                  # Exploration and experiments
-|
-+-- reports/                    # Generated analysis and reporting artifacts
-|
-+-- scripts/
-|   +-- run_regime_demo.py
-|   +-- train_live_regime_model.py
-|
-+-- src/
-|   +-- analysis/               # Financial analysis
-|   +-- data/                   # Data ingestion and preparation
-|   +-- features/               # Feature engineering
-|   +-- models/                 # Baseline and advanced models
-|   |   +-- bayesian/           # Bayesian regime model
-|   +-- ensemble/               # Model combination
-|   +-- uncertainty/            # Confidence and uncertainty
-|   +-- explainability/         # Model interpretation
-|   +-- validation/             # Validation and diagnostics
-|   +-- decision_support/       # Decision-support layer
-|   +-- monitoring/             # Data/model monitoring
-|   +-- integration/            # Pipeline integration
-|   +-- mlops/                  # Versioning and experiment support
-|
-+-- tests/                      # Automated tests
-|
-+-- README.md
-+-- requirements.txt
-+-- pyproject.toml
-```
-
----
-
-# Technology Stack
-
-### Core
-
-- Python
-- NumPy
-- Pandas
-- PyTorch
-- yfinance
-- pytest
-
-### Broader Architecture / Research Components
-
-Depending on the module and experiment, the project architecture also considers or supports tools and approaches involving:
-
-- scikit-learn
-- SciPy
-- statsmodels
-- hmmlearn
-- PyMC / NumPyro
-- ArviZ
-- TensorFlow Probability
-- sequential inference
-- changepoint detection
-- conformal prediction
-- model explainability
-
-Not every package is required to execute the current historical Bayesian training workflow.
-
----
-
-# Installation
-
-## 1. Clone the Repository
-
-```bash
-git clone <repository-url>
-cd bayesian-regime-detection-engine
-```
-
-## 2. Create a Virtual Environment
-
-### Windows PowerShell
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
-
-## 3. Install Dependencies
-
-```powershell
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
-
-If the project is configured for editable installation:
-
-```powershell
-python -m pip install -e .
-```
-
----
-
-# Verify the Environment
-
-Check the primary packages used by the current historical workflow:
-
-```powershell
-python -c "import yfinance, pandas, numpy, torch; print('All required packages are installed')"
-```
-
-Expected output:
-
-```text
-All required packages are installed
-```
-
----
-
-# How to Run
-
-## 1. Bayesian Synthetic Demo
-
-The original reproducible demonstration trains the Bayesian model on synthetic regime data and evaluates a fixed demonstration observation.
-
-```powershell
-python scripts\run_regime_demo.py
-```
-
-Workflow:
-
-```text
-Synthetic Market Data
-        |
-        v
-Bayesian Model Training
-        |
-        v
-Fixed Market Observation
-        |
-        v
-Monte Carlo Dropout Inference
-        |
-        v
-Regime Probabilities + Confidence
-```
-
-Because the script uses reproducible data generation and a fixed observation, repeated runs can produce the same output.
-
-This is expected behaviour.
-
----
-
-## 2. Historical Model Training
-
-Train the Bayesian regime model using historical NIFTY 50 and India VIX data:
-
-```powershell
-python scripts\train_live_regime_model.py
-```
-
-A successful run:
-
-```text
-Downloads historical data
-        |
-        v
-Builds market features
-        |
-        v
-Cleans invalid observations
-        |
-        v
-Creates regime labels
-        |
-        v
-Normalizes features
-        |
-        v
-Trains Bayesian model
-        |
-        v
-Saves checkpoint
-```
-
-Expected final output includes:
-
-```text
-Training complete.
-
-Model saved successfully:
-artifacts\live_regime_model.pt
-```
-
----
-
-# Testing
-
-The project includes automated tests across major modules and development phases.
-
-Run the complete test suite:
-
-```powershell
-python -m pytest -v
-```
-
-Run a specific test file:
-
-```powershell
-python -m pytest tests\<test_file>.py -v
-```
-
-Representative verified milestones include:
-
-- **Phase 5 – Data Engineering:** 19 tests passed
-- **Phase 8 – Baseline Regime Engine:** 106 tests passed
-- Dedicated module and integration testing across subsequent architectural components
-
-The project was developed incrementally so that module-level correctness and interface compatibility could be checked throughout implementation.
-
----
-
-# Validation Philosophy
-
-Regime detection is different from conventional supervised classification because market regimes are not directly observable in the same way as ordinary class labels.
-
-The project therefore considers multiple forms of evaluation, including:
-
-- chronological validation,
-- walk-forward evaluation,
-- leakage prevention,
-- regime stability,
-- probability quality,
-- calibration,
-- stress-period behaviour,
-- model robustness,
-- model agreement and disagreement,
-- operational health.
-
-Accuracy alone is not sufficient for a probabilistic financial regime model.
-
----
+# Bayesian Regime Detection Engine
 
-# Explainability and Decision Support
+A Python foundation for research into Indian equity market regimes. The active repository currently provides validated configuration loading and development tooling; it does not yet produce market or model outputs.
 
-The system architecture separates:
+## Objective and research motivation
 
-```text
-Model Output
-     |
-     v
-Probability Distribution
-     |
-     v
-Uncertainty Assessment
-     |
-     v
-Validation / Model Health
-     |
-     v
-Explainability
-     |
-     v
-Human Review
-     |
-     v
-Decision Within Constraints
-```
-
-The project does **not** treat a model prediction as an automatic trading instruction.
-
-Instead, the intended decision-support output can include:
-
-- current regime assessment,
-- complete regime probability distribution,
-- confidence,
-- uncertainty,
-- model-health status,
-- explanatory drivers,
-- changes from previous assessments,
-- potential decision context.
-
-This preserves the distinction between **analytical evidence** and the **final investment decision**.
-
----
-
-# Monitoring and MLOps
-
-The architecture includes components for making the project reproducible and operationally traceable.
-
-These areas include:
-
-- experiment tracking,
-- model versioning,
-- version registry support,
-- deployment state,
-- lifecycle management,
-- data quality monitoring,
-- drift detection,
-- performance monitoring,
-- degradation detection,
-- integration and orchestration.
-
-The goal is that a historical regime assessment can eventually be traced back to the relevant model and execution context.
-
----
-
-# Development Principles
-
-The project follows several engineering principles.
+The long-term objective is to build a research engine for studying changing regimes in Indian equity markets and, if supported by research, producing probabilistic regime outputs. Directional forecasting is optional and must be evaluated as a separate task.
 
-### Modular by Design
+Markets can behave differently across periods, so regime analysis may help organize research about changing conditions. This is a research motivation, not a claim that the current code detects regimes or predicts markets. The project is at its foundation stage.
 
-Individual responsibilities are separated across data, features, analysis, modelling, validation and deployment layers.
+## Current implementation status
 
-### Time-Aware
+The active application currently implements Pydantic configuration schemas and safe YAML loading. The checked-in data, feature, model, and evaluation configurations are covered by unit and integration tests.
 
-Financial time-series operations should respect chronological ordering and avoid look-ahead bias.
+Developer infrastructure includes Ruff, mypy, pytest, a cross-platform task runner, a Docker dependency environment image, and a configured GitHub Actions workflow. The workflow's presence does not imply a successful remote run.
 
-### Probability-Aware
+See [Current Status](docs/current-status.md) for the implementation inventory and limitations.
 
-The output should preserve alternative regime probabilities rather than only returning a hard label.
+## Implemented today
 
-### Uncertainty-Aware
+- Strict Pydantic schemas for data, feature, model, and evaluation settings.
+- YAML loading with safe parsing, root mapping checks, and schema validation.
+- Four checked-in configuration files under configs/.
+- Unit tests for schema and loader behavior, plus an integration test for the project configuration files.
+- Developer commands for linting, formatting, type checking, and tests.
+- A Docker image that contains the locked runtime dependencies and source package, but does not start an application.
 
-Confidence is not treated as certainty. Predictive uncertainty is an explicit part of the modelling architecture.
+## Not implemented yet
 
-### Explainable
+The active package does not implement:
 
-Outputs are intended to remain interpretable and traceable.
+- Market data ingestion, cleaning, or preprocessing.
+- Financial feature calculations.
+- An HMM or other regime detection model.
+- Bayesian inference or uncertainty estimation.
+- Regime classification or directional forecasting.
+- Walk-forward validation, backtesting, or model calibration.
+- An API, frontend, production deployment, or live monitoring.
 
-### Reproducible
+Configuration fields such as model_type: hmm, data_provider: yahoo_finance, and validation_method: walk_forward describe settings only. They do not implement those systems.
 
-Configurations, models, data handling and execution components are structured to support repeatability.
+## Current architecture
 
-### Human-in-the-Loop
+The package uses a src layout. Its active application flow is configuration loading and validation:
 
-The system supports decision-making rather than autonomously executing investment actions.
+~~~mermaid
+flowchart TD
+    A["configs/*.yaml"] --> B["load_config(path, schema)"]
+    B --> C["PyYAML safe_load"]
+    C --> D["Root mapping check"]
+    D --> E["Pydantic schema validation"]
+    E --> F["Typed configuration object"]
+    U["Unit tests"] -. "check loader and schemas" .-> B
+    I["Integration test"] -. "loads all four project configs" .-> B
+~~~
 
----
+The config package contains the implemented schemas and loader. The data, features, models, evaluation, and utils directories are package placeholders. The diagram shows only implemented components.
 
-# Current Status
+## Technology stack
 
-### Completed and Implemented
+### Used in active code and workflow
 
-- [x] Business and domain understanding
-- [x] Research and methodology foundation
-- [x] Modular solution architecture
-- [x] Data-layer architecture
-- [x] Data engineering components
-- [x] Feature engineering framework
-- [x] Financial analysis components
-- [x] Baseline regime modelling
-- [x] Bayesian regime model
-- [x] Monte Carlo Dropout inference
-- [x] Predictive uncertainty components
-- [x] Ensemble and uncertainty architecture
-- [x] Explainability modules
-- [x] Validation framework
-- [x] Decision-support architecture
-- [x] Monitoring foundations
-- [x] Integration/orchestration components
-- [x] MLOps and model versioning foundations
-- [x] Historical NIFTY 50 + India VIX training workflow
-- [x] 8-feature historical training pipeline
-- [x] Saved trained model checkpoint
+- **Application code:** Python 3.11+, Pydantic v2, and PyYAML. The configuration implementation imports Pydantic and PyYAML.
+- **Tests:** pytest for configuration unit and integration tests.
+- **Development checks:** Ruff and mypy are configured for linting, formatting, and type checking.
+- **Environment and CI:** uv manages the locked environment and runs tools; Docker builds a dependency environment image; GitHub Actions is configured for CI checks.
 
-### Next Operational Step
+### Declared runtime dependencies
 
-- [ ] Dedicated tested live-inference script for fetching the latest market observation and loading the saved checkpoint
+pyproject.toml declares NumPy, Pandas, PyArrow, SciPy, scikit-learn, statsmodels, hmmlearn, yfinance, Pydantic, and PyYAML. Pydantic and PyYAML are used by the active configuration implementation. The other listed runtime packages are declared dependencies, not evidence that their associated data, modeling, or analysis features exist.
 
-This distinction is intentional: the repository should document only functionality that has actually been implemented and verified.
+The development dependency group includes pytest, pytest-cov, Ruff, mypy, pre-commit, pandas-stubs, and types-PyYAML. Dependencies are locked in uv.lock.
 
----
+## Repository structure
 
-# Limitations
+~~~text
+.
+├── .github/workflows/ci.yml       # Configured lint, type-check, and test workflow
+├── configs/                       # Data, feature, model, and evaluation YAML
+├── docs/                          # Current guides and archived v0-legacy reference
+│   ├── architecture.md
+│   ├── configuration.md
+│   ├── current-status.md
+│   ├── development.md
+│   ├── docker.md
+│   ├── roadmap.md
+│   └── archive/                   # Read-only historical material
+├── scripts/dev.py                 # Cross-platform development task runner
+├── src/regime_engine/
+│   ├── config/                    # Implemented schemas and YAML loader
+│   ├── data/                      # Package placeholder
+│   ├── evaluation/                # Package placeholder
+│   ├── features/                  # Package placeholder
+│   ├── models/                    # Package placeholder
+│   └── utils/                     # Package placeholder
+├── tests/
+│   ├── integration/               # Project configuration loading test
+│   └── unit/                      # Schema and loader tests
+├── Dockerfile                     # Python dependency environment image
+├── pyproject.toml                 # Project and tool configuration
+└── uv.lock                        # Locked dependency resolution
+~~~
 
-This project has important limitations.
+The archived implementation and documents are historical reference only. Their capabilities are not part of the active application.
 
-- Financial markets can undergo structural breaks.
-- Historical relationships can weaken or reverse.
-- Market regimes are latent and involve modelling assumptions.
-- Current supervised training labels are rule-based constructs.
-- Regime boundaries can be ambiguous.
-- Model confidence does not guarantee correctness.
-- Historical performance does not guarantee future performance.
-- A trained model can become stale as market behaviour changes.
-- Data availability and revisions can affect results.
-- Production investment use would require additional validation, governance and controls.
+## Prerequisites and local setup
 
----
+Install Python 3.11 or newer, Git, and [uv](https://docs.astral.sh/uv/getting-started/installation/). Docker Desktop or another Docker Engine is optional for local development.
 
-# Disclaimer
+In Windows CMD:
 
-This project is intended for:
+~~~cmd
+git clone https://github.com/jigarbhalsod/bayesian-regime-detection-engine.git
+cd /d bayesian-regime-detection-engine
+uv sync --locked --all-groups
+~~~
 
-- research,
-- education,
-- quantitative experimentation,
-- financial analytics,
-- machine learning experimentation,
-- decision-support research.
+uv creates a project-local .venv and installs dependencies from the lockfile. The project sets package=false, so uv does not install the project itself as a package. Pytest is configured with pythonpath=src for the src layout.
 
-It does **not** provide financial advice and does not guarantee future market behaviour or investment performance.
+## Developer commands
 
-Model outputs should be interpreted with appropriate validation, risk controls, portfolio constraints and responsible human judgement.
+Run the cross-platform task runner from the repository root:
 
----
+~~~cmd
+uv run python scripts/dev.py lint
+uv run python scripts/dev.py format
+uv run python scripts/dev.py typecheck
+uv run python scripts/dev.py test
+uv run python scripts/dev.py check
+~~~
 
-## Project Philosophy
+The format task applies Ruff formatting and can modify files. The check task runs lint, a formatting check, mypy, and pytest in sequence.
 
-> **Do not ask a model to pretend it knows the future.**
->
-> **Ask what the market environment most likely is, quantify what is uncertain, and preserve enough evidence for a human to make a defensible decision.**
+Direct equivalents:
+
+~~~cmd
+uv run ruff check .
+uv run ruff format .
+uv run ruff format --check .
+uv run mypy src/regime_engine
+uv run pytest --cov=regime_engine --cov-report=term-missing
+~~~
+
+To run the configured pre-commit hooks across tracked files:
+
+~~~cmd
+uv run pre-commit run --all-files
+~~~
+
+The current tests validate configuration behavior. They do not validate financial data, features, models, forecasts, or backtests.
+
+## Configuration
+
+The four YAML files are configs/data.yaml, configs/features.yaml, configs/model.yaml, and configs/evaluation.yaml. They are validated by their corresponding Pydantic schemas.
+
+See the [Configuration Guide](docs/configuration.md) for fields, defaults, validation rules, errors, and loader examples. HMM and walk-forward settings are configuration only.
+
+## Docker
+
+Build the dependency environment image from the repository root:
+
+~~~cmd
+docker build -t bayesian-regime-detection-engine:dev .
+~~~
+
+For image details, inspection and run commands, and troubleshooting, see the [Docker Guide](docs/docker.md). The image has no application entry point; run an explicit Python command to inspect or import the package.
+
+## Roadmap
+
+See the [Roadmap](docs/roadmap.md) for proposed stages, prerequisites, completion criteria, and current status. Planned stages are not implemented capabilities.
+
+## Documentation
+
+- [Current status](docs/current-status.md) — implemented functionality and limitations.
+- [Development guide](docs/development.md) — setup, developer tasks, tests, and CI.
+- [Configuration guide](docs/configuration.md) — schemas, YAML, validation, and loader API.
+- [Architecture](docs/architecture.md) — current configuration flow and proposed target design.
+- [Docker guide](docs/docker.md) — image build and usage.
+- [Roadmap](docs/roadmap.md) — research and engineering stages.
+
+## Limitations and disclaimer
+
+This repository is a research foundation, not a production trading system. It currently generates no market predictions, regime classifications, or investment recommendations. No financial results or predictive performance are claimed.
+
+Any future model output would require independent statistical and financial validation. Nothing in this repository is investment advice or a recommendation to buy or sell any security.
