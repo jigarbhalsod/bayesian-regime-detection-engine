@@ -1,0 +1,6 @@
+model_type: hmm
+number_of_regimes: 5
+covariance_type: diag
+random_seed: 42
+maximum_iterations: 500
+convergence_tolerance: 0.001

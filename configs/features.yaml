@@ -1,0 +1,5 @@
+return_windows: [1, 5, 20]
+volatility_windows: [20, 60]
+moving_average_windows: [20, 50, 200]
+missing_data_policy: drop
+minimum_observations: 252

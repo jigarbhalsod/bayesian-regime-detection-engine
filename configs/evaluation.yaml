@@ -1,0 +1,5 @@
+validation_method: walk_forward
+training_window: 756
+test_window: 63
+step_size: 21
+random_seed: 42
