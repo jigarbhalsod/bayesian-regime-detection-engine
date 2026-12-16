@@ -1,1 +1,0 @@
-# Regime tests package.
